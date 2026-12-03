@@ -17,7 +17,7 @@ button,input,textarea,select{font:inherit} button{cursor:pointer}.app{max-width:
 /* Interaktives Brett */
 .board-layout{display:grid;grid-template-columns:minmax(300px,620px) 1fr;gap:18px;align-items:start}.chessboard{width:min(100%,620px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border:8px solid #111827;border-radius:12px;overflow:hidden;box-shadow:0 18px 45px #0007;user-select:none;touch-action:manipulation}.square{position:relative;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;display:grid;place-items:center;line-height:1;cursor:pointer;touch-action:none}.square.light{background:#e8d2ae}.square.dark{background:#7a9a72}.square.selected{box-shadow:inset 0 0 0 5px #f3c969}.square.legal:after{content:'';position:absolute;width:24%;height:24%;border-radius:50%;background:#10203766}.square.capture:after{content:'';position:absolute;inset:7%;border:5px solid #d9474f99;border-radius:50%}.piece{display:block;width:88%;height:88%;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #0006);transform:translateY(-1px);z-index:2;cursor:grab}.piece:active{cursor:grabbing}.square.last{box-shadow:inset 0 0 0 999px #f4d35e55}.square.dragging{box-shadow:inset 0 0 0 5px #fff8}.chessboard.drag-active .square.legal:after{background:#10203788}.coord{position:absolute;font:700 10px/1 system-ui;opacity:.72}.coord.file{right:3px;bottom:3px}.coord.rank{left:3px;top:3px}.board-status{padding:10px 12px;border-radius:10px;background:#0e131d;border:1px solid var(--border);min-height:44px}.move-list{max-height:270px;overflow:auto;background:#0e131d;border:1px solid var(--border);border-radius:10px;padding:12px}.move-pair{display:grid;grid-template-columns:34px 1fr 1fr;gap:8px;padding:4px 0}.board-tools{display:grid;gap:11px}.board-tools input,.board-tools select{width:100%;border:1px solid var(--border);background:#0e131d;color:var(--text);border-radius:10px;padding:10px}@media(max-width:850px){.board-layout{grid-template-columns:1fr}.chessboard{margin:auto}}
 
-.engine-panel{background:#0e131d;border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:10px}.engine-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.engine-eval{font-size:1.55rem;font-weight:800;color:#f3c969}.engine-lines{display:grid;gap:7px}.engine-line{padding:8px 10px;background:#171e2b;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;overflow-wrap:anywhere;cursor:pointer;border:1px solid transparent}.engine-line:hover{border-color:var(--green)}.engine-line.active{border-color:var(--gold);background:#242536}.pv-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pv-status{color:var(--muted);font-size:.84rem}.engine-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.engine-controls label{font-size:.78rem;color:var(--muted)}
+.engine-panel{background:#0e131d;border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:10px}.engine-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.engine-eval{font-size:1.55rem;font-weight:800;color:#f3c969}.engine-lines{display:grid;gap:7px}.engine-line{padding:8px 10px;background:#171e2b;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;overflow-wrap:anywhere}.engine-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.engine-controls label{font-size:.78rem;color:var(--muted)}
 </style>
 </head>
 <body><main class="app">
@@ -26,7 +26,8 @@ button,input,textarea,select{font:inherit} button{cursor:pointer}.app{max-width:
 <div class="card"><h2 id="formTitle">Neue Linie</h2><input id="editId" type="hidden"><div class="field"><label>Name der Linie</label><input id="name" placeholder="z. B. Vienna Gambit – Hauptvariante"></div><div class="field"><label>Sammlung</label><input id="collection" placeholder="z. B. Weißrepertoire"></div><div class="field"><label>Züge</label><textarea id="moves" placeholder="1. e4 e5 2. Nc3 Nf6 3. f4 d5"></textarea><div class="small muted">Zugnummern werden automatisch ignoriert. Trenne Züge mit Leerzeichen.</div></div><div class="field"><label>Allgemeine Notiz</label><textarea id="note" placeholder="Plan, typische Ideen, Fallen …"></textarea></div><div id="commentsArea" class="field hidden"><label>Kommentar zu jedem Zug</label><div id="moveComments" class="move-comments"></div></div><div class="row"><button id="prepareBtn" class="btn">Zugkommentare erstellen</button><button id="saveBtn" class="btn primary">Linie speichern</button><button id="cancelBtn" class="btn ghost hidden">Abbrechen</button></div></div>
 <div class="card"><div class="stats"><div class="stat"><span class="muted">Linien</span><b id="countLines">0</b></div><div class="stat"><span class="muted">Züge</span><b id="countMoves">0</b></div><div class="stat"><span class="muted">Treffer</span><b id="accuracy">–</b></div></div><div class="row" style="justify-content:space-between"><h2>Meine Sammlung</h2><input id="search" placeholder="Suchen …" style="max-width:210px;background:#0e131d;color:white;border:1px solid var(--border);padding:9px;border-radius:9px"></div><div id="lineList" class="line-list"></div></div>
 </div></section>
-<section id="train" class="view"><div class="card train-wrap"><h2>Brett-Training</h2><div id="trainStart"><p class="muted">Wähle eine Sammlung. Danach spielst du die gespeicherte Linie Zug für Zug direkt auf dem Schachbrett.</p><div class="field"><label>Sammlung auswählen</label><select id="trainCollection"></select></div><button id="startBtn" class="btn primary">Training starten</button></div><div id="trainer" class="hidden"><div class="row" style="justify-content:space-between"><b id="trainName"></b><span id="scoreText" class="pill"></span></div><div class="progress"><i id="progressBar"></i></div><div id="trainingBoard" class="chessboard" style="margin:16px auto"></div><div id="feedback" class="feedback"></div><div id="trainComment" class="comment-box hidden"></div><div class="row"><button id="trainHintBtn" class="btn">Zug zeigen</button><button id="trainRestartBtn" class="btn">Linie neu starten</button><button id="stopBtn" class="btn ghost">Training beenden</button></div></div><input id="answer" class="hidden"><button id="checkBtn" class="hidden"></button><button id="showBtn" class="hidden"></button><div id="played" class="hidden"></div></div></section>
+<section id="train" class="view"><div class="card train-wrap"><h2>Training</h2><div id="trainStart"><p class="muted">Die Website wählt eine gespeicherte Linie. Du gibst jeweils den nächsten Zug ein.</p><div class="field"><label>Sammlung auswählen</label><select id="trainCollection"></select></div><button id="startBtn" class="btn primary">Training starten</button></div><div id="trainer" class="hidden"><div class="row" style="justify-content:space-between"><b id="trainName"></b><span id="scoreText" class="pill"></span></div><div class="progress"><i id="progressBar"></i></div><div class="prompt"><div class="muted small">Bisher gespielt</div><div id="played" class="moves" style="font-size:18px;margin-top:7px"></div></div><div class="field"><label>Welcher Zug kommt als Nächstes?</label><input id="answer" class="answer" autocomplete="off" placeholder="z. B. Nf6"></div><div class="row"><button id="checkBtn" class="btn primary">Prüfen</button><button id="showBtn" class="btn">Lösung zeigen</button><button id="stopBtn" class="btn ghost">Beenden</button></div><div id="feedback" class="feedback"></div><div id="trainComment" class="comment-box hidden"></div></div></div></section>
+
 <section id="board" class="view"><div class="board-layout">
   <div class="card"><div id="chessboard" class="chessboard" aria-label="Interaktives Schachbrett"></div></div>
   <div class="card board-tools">
@@ -46,7 +47,7 @@ button,input,textarea,select{font:inherit} button{cursor:pointer}.app{max-width:
       </div>
       <div class="row"><button id="analyzeBtn" class="btn primary">Stellung analysieren</button><button id="stopEngineBtn" class="btn">Stopp</button></div>
       <div id="engineState" class="small muted">Engine bereit zum Laden.</div>
-      <div id="engineLines" class="engine-lines"></div><div id="pvControls" class="pv-controls hidden"><button id="pvPrev" class="btn">◀ Zurück</button><button id="pvNext" class="btn primary">Nächster Zug ▶</button><button id="pvReset" class="btn ghost">Ausgangsstellung</button><span id="pvStatus" class="pv-status"></span></div>
+      <div id="engineLines" class="engine-lines"></div>
     </div>
 
     <p class="small muted">Ziehe eine Figur per Drag-and-drop oder klicke zuerst die Figur und danach das Zielfeld. Legale Felder und der letzte Zug werden markiert.</p>
@@ -104,59 +105,49 @@ function promotionFor(from,to){const pc=game.get(from);if(pc?.type==='p'&&(to[1]
   function endDrag(){dragFrom=null;board.classList.remove('drag-active');selected=null;renderBoard()}
 function renderInfo(){let t=game.turn()==='w'?'Weiß':'Schwarz';status.textContent=game.isCheckmate()?`Schachmatt. ${t} hat verloren.`:game.isDraw()?'Remis.':`${t} ist am Zug${game.inCheck()?' – Schach!':''}.`;const h=game.history();if(!h.length)movesBox.textContent='Noch keine Züge.';else{let out='';for(let i=0;i<h.length;i+=2)out+=`<div class="move-pair"><b>${i/2+1}.</b><span>${h[i]||''}</span><span>${h[i+1]||''}</span></div>`;movesBox.innerHTML=out}}
 
-// Stockfish 19 Lite, single-threaded. Beide Engine-Dateien muessen neben index.html liegen.
-let sf=null,sfReady=false,sfLines={},enginePhase='idle',pendingAnalysis=null,manualStop=false,loadTimer=null;let pvBaseFen=null,pvMoves=[],pvIndex=0,activePv=0;
+// Stockfish 19 Lite, single-threaded. Engine files must stay next to index.html.
+let sf=null,sfReady=false,sfSearching=false,sfLines={};
 const engineState=document.getElementById('engineState'),engineEval=document.getElementById('engineEval'),engineLines=document.getElementById('engineLines');
-const analyzeBtn=document.getElementById('analyzeBtn'),stopEngineBtn=document.getElementById('stopEngineBtn');
-function setEngineState(text,busy=false){engineState.textContent=text;analyzeBtn.disabled=busy;analyzeBtn.style.opacity=busy?'.7':'1'}
-function failEngine(message){clearTimeout(loadTimer);sfReady=false;enginePhase='error';pendingAnalysis=null;setEngineState(message,false);engineEval.textContent='Fehler';try{sf?.terminate()}catch{}sf=null}
 function initStockfish(){
   if(sf)return true;
   try{
-    if(location.protocol==='file:')throw new Error('Stockfish braucht eine online bereitgestellte Seite.');
-    if(!window.Worker||!window.WebAssembly)throw new Error('Worker oder WebAssembly wird nicht unterstuetzt.');
-    enginePhase='starting';setEngineState('Stockfish wird geladen ...',true);
-    sf=new Worker(new URL('./stockfish-19-lite-single.js',location.href));
+    if(location.protocol==='file:'){throw new Error('Stockfish läuft in Edge nicht aus einer lokalen HTML-Datei. Das Übungsbrett funktioniert trotzdem; für Stockfish die Seite online öffnen.')} sf=new Worker('./stockfish-19-lite-single.js');
     sf.onmessage=e=>handleEngine(String(e.data||''));
-    sf.onerror=()=>failEngine('Stockfish konnte nicht geladen werden. Pruefe die Namen der JS- und WASM-Datei.');
-    loadTimer=setTimeout(()=>{if(!sfReady)failEngine('Stockfish antwortet nicht. Bitte GitHub-Dateien und Dateinamen pruefen.')},15000);
-    sf.postMessage('uci');return true;
-  }catch(err){failEngine('Engine-Start fehlgeschlagen: '+err.message);return false}
+    sf.onerror=()=>{engineState.textContent='Stockfish konnte nicht geladen werden. Öffne die ZIP-Version über Netlify oder einen lokalen Webserver.'};
+    sf.postMessage('uci');
+    engineState.textContent='Stockfish wird geladen …';
+    return true;
+  }catch(err){engineState.textContent='Engine-Start fehlgeschlagen: '+err.message;return false}
 }
 function handleEngine(line){
-  if(line==='uciok'){sf.postMessage('ucinewgame');sf.postMessage('isready');return}
-  if(line==='readyok'){
-    clearTimeout(loadTimer);sfReady=true;
-    if(enginePhase==='configuring'){startQueuedSearch();return}
-    enginePhase='idle';setEngineState('Stockfish ist bereit.',false);
-    if(pendingAnalysis)configureQueuedSearch();return;
-  }
+  if(line==='uciok'){sfReady=true;sf.postMessage('isready');return}
+  if(line==='readyok'){engineState.textContent='Stockfish ist bereit.';return}
   if(line.startsWith('info ')&&line.includes(' score ')&&line.includes(' pv ')){
     const dm=line.match(/ depth (\d+)/),mm=line.match(/ multipv (\d+)/),cm=line.match(/ score cp (-?\d+)/),mate=line.match(/ score mate (-?\d+)/),pm=line.match(/ pv (.+)$/);
-    if(!pm)return;const n=mm?Number(mm[1]):1;let score='';
-    if(mate){let m=Number(mate[1]);if(game.turn()==='b')m=-m;score=(m>0?'M':'-M')+Math.abs(m)}
+    if(!pm)return; const n=mm?Number(mm[1]):1; let score='';
+    if(mate)score=(Number(mate[1])>0?'M':'-M')+Math.abs(Number(mate[1]));
     else if(cm){let v=Number(cm[1])/100;if(game.turn()==='b')v=-v;score=(v>=0?'+':'')+v.toFixed(2)}
-    sfLines[n]={depth:dm?dm[1]:'',score,pv:pm[1]};renderEngine();engineState.textContent='Analysiere ... Tiefe '+(dm?dm[1]:'');return;
+    sfLines[n]={depth:dm?dm[1]:'',score,pv:pm[1]}; renderEngine();
   }
-  if(line.startsWith('bestmove')){
-    if(manualStop){manualStop=false;enginePhase='idle';setEngineState('Analyse gestoppt.',false)}
-    else if(pendingAnalysis)configureQueuedSearch();
-    else{enginePhase='idle';setEngineState('Analyse abgeschlossen.',false)}
-  }
+  if(line.startsWith('bestmove')){sfSearching=false;engineState.textContent='Analyse abgeschlossen.'}
 }
-function renderEngine(){const arr=Object.keys(sfLines).sort((a,b)=>a-b).map(k=>({key:Number(k),...sfLines[k]}));if(arr[0])engineEval.textContent=arr[0].score||'--';engineLines.innerHTML=arr.map((x,i)=>`<div class="engine-line${activePv===x.key?' active':''}" data-pv="${x.key}" title="Klicken, um die Variante Zug für Zug anzusehen"><b>${i+1}. ${x.score}</b> · Tiefe ${x.depth}<br>${x.pv}</div>`).join('');engineLines.querySelectorAll('.engine-line').forEach(el=>el.onclick=()=>selectPv(Number(el.dataset.pv)))}
-function configureQueuedSearch(){if(!sf||!sfReady||!pendingAnalysis)return;enginePhase='configuring';manualStop=false;sf.postMessage('stop');sf.postMessage('setoption name MultiPV value '+pendingAnalysis.multi);sf.postMessage('isready');setEngineState('Stockfish bereitet die Analyse vor ...',true)}
-function startQueuedSearch(){if(!pendingAnalysis)return;const job=pendingAnalysis;pendingAnalysis=null;sfLines={};engineLines.innerHTML='';engineEval.textContent='...';sf.postMessage('position fen '+job.fen);sf.postMessage('go depth '+job.depth);enginePhase='searching';setEngineState('Analysiere aktuelle Stellung ...',true)}
-function selectPv(number){const line=sfLines[number];if(!line?.pv)return;if(pvBaseFen)game.load(pvBaseFen);pvBaseFen=game.fen();pvMoves=line.pv.trim().split(/\s+/).filter(Boolean);pvIndex=0;activePv=number;document.getElementById('pvControls').classList.remove('hidden');renderEngine();showPvPosition()}
-function showPvPosition(){if(!pvBaseFen)return;try{game.load(pvBaseFen);lastMove=null;for(let i=0;i<pvIndex;i++){const u=pvMoves[i],mv=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!mv)throw new Error('Ungültiger Variantenzug');lastMove=[mv.from,mv.to]}selected=null;renderBoard();document.getElementById('pvStatus').textContent=`Variante ${activePv}: ${pvIndex} von ${pvMoves.length} Zügen`;document.getElementById('pvPrev').disabled=pvIndex===0;document.getElementById('pvNext').disabled=pvIndex>=pvMoves.length}catch(err){status.textContent='Variante konnte nicht angezeigt werden: '+err.message}}
-function closePv(restore=true){if(restore&&pvBaseFen){game.load(pvBaseFen);lastMove=null;selected=null;renderBoard()}pvBaseFen=null;pvMoves=[];pvIndex=0;activePv=0;document.getElementById('pvControls').classList.add('hidden');renderEngine()}
-document.getElementById('pvPrev').onclick=()=>{if(pvIndex>0){pvIndex--;showPvPosition()}};document.getElementById('pvNext').onclick=()=>{if(pvIndex<pvMoves.length){pvIndex++;showPvPosition()}};document.getElementById('pvReset').onclick=()=>closePv(true);
-function analyzePosition(){if(pvBaseFen)closePv(true);pendingAnalysis={fen:game.fen(),depth:Number(document.getElementById('engineDepth').value),multi:Number(document.getElementById('engineMulti').value)};manualStop=false;if(!initStockfish())return;if(sfReady)configureQueuedSearch();else setEngineState('Warte, bis Stockfish vollstaendig bereit ist ...',true)}
-analyzeBtn.onclick=analyzePosition;
-stopEngineBtn.onclick=()=>{pendingAnalysis=null;manualStop=true;if(sf){sf.postMessage('stop');setEngineState('Analyse wird gestoppt ...',true)}else setEngineState('Stockfish ist noch nicht gestartet.',false)};
+function renderEngine(){
+  const arr=Object.keys(sfLines).sort((a,b)=>a-b).map(k=>sfLines[k]);
+  if(arr[0])engineEval.textContent=arr[0].score||'--';
+  engineLines.innerHTML=arr.map((x,i)=>`<div class="engine-line"><b>${i+1}. ${x.score}</b> · Tiefe ${x.depth}<br>${x.pv}</div>`).join('');
+}
+function analyzePosition(){
+  if(!initStockfish())return; sfLines={};engineLines.innerHTML='';engineEval.textContent='…';
+  const depth=Number(document.getElementById('engineDepth').value),multi=Number(document.getElementById('engineMulti').value);
+  sf.postMessage('stop');sf.postMessage('setoption name MultiPV value '+multi);sf.postMessage('position fen '+game.fen());sf.postMessage('go depth '+depth);
+  sfSearching=true;engineState.textContent='Analysiere aktuelle Stellung …';
+}
+document.getElementById('analyzeBtn').onclick=analyzePosition;
+document.getElementById('stopEngineBtn').onclick=()=>{if(sf){sf.postMessage('stop');engineState.textContent='Analyse gestoppt.'}};
+
 function refreshLines(){const sel=document.getElementById('boardLine'),data=JSON.parse(localStorage.getItem('chess-repertoire-v2')||'[]');sel.innerHTML='<option value="">Linie auswählen …</option>'+data.map((x,i)=>`<option value="${i}">${String(x.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');return data}
-document.getElementById('undoMove').onclick=()=>{const mv=game.undo();lastMove=null;selected=null;renderBoard()};document.getElementById('resetBoard').onclick=()=>{closePv(false);game.reset();lineQueue=[];lastMove=null;selected=null;renderBoard()};document.getElementById('flipBoard').onclick=()=>{flipped=!flipped;renderBoard()};
-document.getElementById('loadFen').onclick=()=>{closePv(false);
+document.getElementById('undoMove').onclick=()=>{const mv=game.undo();lastMove=null;selected=null;renderBoard()};document.getElementById('resetBoard').onclick=()=>{game.reset();lineQueue=[];lastMove=null;selected=null;renderBoard()};document.getElementById('flipBoard').onclick=()=>{flipped=!flipped;renderBoard()};
+document.getElementById('loadFen').onclick=()=>{
   const raw=document.getElementById('fenInput').value.trim();
   if(!raw){status.textContent='Bitte eine FEN oder Zugfolge einfügen.';return}
   try{
@@ -173,31 +164,9 @@ document.getElementById('loadFen').onclick=()=>{closePv(false);
     lastMove=null;selected=null;lineQueue=[];renderBoard();status.textContent='Stellung erfolgreich geladen. Du kannst jetzt auf dem Brett ziehen.';
   }catch(err){game.reset();renderBoard();status.textContent='Konnte die Stellung nicht laden: '+err.message}
 };
-document.getElementById('loadLineBoard').onclick=()=>{closePv(false);const data=refreshLines(),i=document.getElementById('boardLine').value;if(i==='')return;game.reset();lineQueue=[...(data[Number(i)].moves||[])];lastMove=null;selected=null;renderBoard()};
+document.getElementById('loadLineBoard').onclick=()=>{const data=refreshLines(),i=document.getElementById('boardLine').value;if(i==='')return;game.reset();lineQueue=[...(data[Number(i)].moves||[])];lastMove=null;selected=null;renderBoard()};
 document.getElementById('nextLineMove').onclick=()=>{if(!lineQueue.length)return;try{const mv=game.move(lineQueue.shift());if(mv)lastMove=[mv.from,mv.to];renderBoard()}catch{alert('Der nächste Zug der Linie ist in dieser Stellung nicht gültig.')}};
 document.getElementById('copyPgn').onclick=async()=>{await navigator.clipboard.writeText(game.pgn());status.textContent='PGN wurde kopiert.'};
 document.querySelector('[data-view="board"]').addEventListener('click',()=>{refreshLines();setTimeout(renderBoard,0)});refreshLines();renderBoard();
 </script>
-
-<script type="module">
-import { Chess as TrainingChess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
-const tBoard=document.getElementById('trainingBoard');
-const tPieceBase='https://lichess1.org/assets/piece/cburnett/';
-const tPieceName={wp:'wP',wn:'wN',wb:'wB',wr:'wR',wq:'wQ',wk:'wK',bp:'bP',bn:'bN',bb:'bB',br:'bR',bq:'bQ',bk:'bK'};
-let training=null,tSelected=null,tLast=null,tHint=null;
-const normSan=s=>String(s||'').replace(/[+#?!]/g,'').replace(/0/g,'O').trim();
-function trainingLines(){try{return JSON.parse(localStorage.getItem('chess-repertoire-v2')||'[]')}catch{return []}}
-function fillTrainingCollections(){const sel=document.getElementById('trainCollection'),data=trainingLines(),cur=sel.value,cols=[...new Set(data.map(x=>x.collection||'Ohne Sammlung'))].sort();sel.innerHTML='<option>Alle Sammlungen</option>'+cols.map(x=>`<option>${x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur}
-function startBoardTraining(){fillTrainingCollections();const all=trainingLines(),c=document.getElementById('trainCollection').value,pool=c==='Alle Sammlungen'?all:all.filter(x=>(x.collection||'Ohne Sammlung')===c);if(!pool.length){alert('In dieser Sammlung gibt es noch keine Linien.');return}const line=pool[Math.floor(Math.random()*pool.length)];training={line,index:0,right:0,wrong:0,game:new TrainingChess(),finished:false};document.getElementById('trainStart').classList.add('hidden');document.getElementById('trainer').classList.remove('hidden');document.getElementById('trainName').textContent=line.name;tSelected=null;tLast=null;tHint=null;updateBoardTraining('Spiele den ersten Zug auf dem Brett.');}
-function renderTrainingBoard(){if(!training)return;tBoard.innerHTML='';const ranks=[0,1,2,3,4,5,6,7],files=[0,1,2,3,4,5,6,7],legal=tSelected?training.game.moves({square:tSelected,verbose:true}):[];for(const r of ranks)for(const f of files){const sq='abcdefgh'[f]+(8-r),pc=training.game.get(sq),el=document.createElement('div');el.className='square '+((f+r)%2?'light':'dark');if(sq===tSelected)el.classList.add('selected');if(tLast&&tLast.includes(sq))el.classList.add('last');if(tHint&&tHint.includes(sq))el.style.boxShadow='inset 0 0 0 6px #46d17a';const hit=legal.find(m=>m.to===sq);if(hit)el.classList.add(hit.captured?'capture':'legal');if(pc){const img=document.createElement('img');img.className='piece';img.alt='';img.src=tPieceBase+tPieceName[pc.color+pc.type]+'.svg';img.draggable=true;img.ondragstart=e=>{e.dataTransfer.setData('text/plain',sq);tSelected=sq;renderTrainingBoard()};el.append(img)}el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();attemptTrainingMove(e.dataTransfer.getData('text/plain'),sq)};el.onclick=()=>trainingClick(sq);tBoard.append(el)}}
-function trainingClick(sq){if(!training||training.finished)return;const pc=training.game.get(sq);if(tSelected){if(attemptTrainingMove(tSelected,sq))return;tSelected=null}if(pc&&pc.color===training.game.turn()){tSelected=sq;renderTrainingBoard()}}
-function attemptTrainingMove(from,to){if(!training||training.finished)return false;let mv;try{mv=training.game.move({from,to,promotion:'q'})}catch{return false}if(!mv)return false;const expected=training.line.moves[training.index];if(normSan(mv.san)!==normSan(expected)){training.game.undo();training.wrong++;document.getElementById('feedback').className='feedback bad';document.getElementById('feedback').textContent=`Nicht richtig. Versuche es noch einmal.`;tSelected=null;tHint=null;updateTrainingScore();renderTrainingBoard();return false}training.right++;tLast=[from,to];tSelected=null;tHint=null;training.index++;const comment=training.line.comments?.[training.index-1];const box=document.getElementById('trainComment');if(comment){box.textContent=comment;box.classList.remove('hidden')}else box.classList.add('hidden');if(training.index>=training.line.moves.length){training.finished=true;document.getElementById('feedback').className='feedback ok';document.getElementById('feedback').textContent=`Linie geschafft: ${training.right} richtige Züge, ${training.wrong} Fehlversuche.`}else{document.getElementById('feedback').className='feedback ok';document.getElementById('feedback').textContent='Richtig! Spiele den nächsten Zug.'}updateTrainingScore();renderTrainingBoard();saveTrainingStats(true);return true}
-function updateTrainingScore(){if(!training)return;document.getElementById('scoreText').textContent=`Zug ${Math.min(training.index+1,training.line.moves.length)} von ${training.line.moves.length} · ${training.wrong} Fehler`;document.getElementById('progressBar').style.width=(training.index/training.line.moves.length*100)+'%'}
-function updateBoardTraining(msg){document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent=msg;document.getElementById('trainComment').classList.add('hidden');updateTrainingScore();renderTrainingBoard()}
-function showTrainingHint(){if(!training||training.finished)return;const expected=training.line.moves[training.index],moves=training.game.moves({verbose:true}),mv=moves.find(m=>normSan(m.san)===normSan(expected));if(mv){tHint=[mv.from,mv.to];document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent=`Hinweis: ${mv.from} → ${mv.to}`;renderTrainingBoard()}}
-function saveTrainingStats(correct){try{const key='chess-repertoire-stats-v1',st=JSON.parse(localStorage.getItem(key)||'{"right":0,"wrong":0}');if(correct)st.right=(st.right||0)+1;localStorage.setItem(key,JSON.stringify(st))}catch{}}
-function stopBoardTraining(){training=null;document.getElementById('trainer').classList.add('hidden');document.getElementById('trainStart').classList.remove('hidden');fillTrainingCollections()}
-document.getElementById('startBtn').onclick=startBoardTraining;document.getElementById('stopBtn').onclick=stopBoardTraining;document.getElementById('trainRestartBtn').onclick=()=>{if(!training)return;training.index=0;training.right=0;training.wrong=0;training.game.reset();training.finished=false;tSelected=null;tLast=null;tHint=null;updateBoardTraining('Linie neu gestartet. Spiele den ersten Zug.')};document.getElementById('trainHintBtn').onclick=showTrainingHint;document.querySelector('[data-view="train"]').addEventListener('click',()=>setTimeout(fillTrainingCollections));fillTrainingCollections();
-</script>
-
 </body></html>
